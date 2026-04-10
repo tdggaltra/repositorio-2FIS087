@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal 2FIS087 — Abordagem Didática para o Ensino de Astronomia · UEL</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        :root {
+            --green:      #007B40;
+            --green-glow: #007B4028;
+            --green-2:    #00A651;
+            --gold:       #C8A951;
+            --gold-glow:  #C8A95122;
+            --dark:       #060e09;
+            --card:       #0d1810;
+            --border:     #1a2e1e;
+            --text:       #ddeee2;
+            --muted:      #6a9070;
+            --white:      #ffffff;
+            --space:      #030b06;
+        }
+
+        html { scroll-behavior:smooth; }
+
+        body {
+            font-family:'Sora',sans-serif;
+            background:var(--space);
+            color:var(--text);
+            min-height:100vh;
+            overflow-x:hidden;
+        }
+
+        /* Starfield canvas */
+        #starfield {
+            position:fixed; inset:0;
+            z-index:0; pointer-events:none;
+        }
+
+        /* Noise overlay */
+        body::before {
+            content:'';
+            position:fixed; inset:0;
+            background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events:none; z-index:0;
+        }
+
+        /* ── HEADER ── */
+        header {
+            position:relative; z-index:2;
+            padding:64px 40px 52px;
+            text-align:center;
+            border-bottom:1px solid var(--border);
+            overflow:hidden;
+        }
+
+        header::before {
+            content:'';
+            position:absolute; top:-160px; left:50%;
+            transform:translateX(-50%);
+            width:800px; height:400px;
+            background:radial-gradient(ellipse, rgba(0,123,64,.18) 0%, transparent 70%);
+            pointer-events:none;
+        }
+
+        /* Símbolos astronômicos decorativos */
+        header::after {
+            content:'☽ ★ ♄ ☉ ✦';
+            position:absolute;
+            bottom:16px; right:40px;
+            font-size:56px;
+            color:rgba(0,166,81,.06);
+            letter-spacing:18px;
+            pointer-events:none;
+        }
+
+        .header-badge {
+            display:inline-flex; align-items:center; gap:8px;
+            background:var(--green-glow);
+            border:1px solid var(--green);
+            color:var(--green-2);
+            font-size:0.72rem; font-weight:600;
+            letter-spacing:0.14em; text-transform:uppercase;
+            padding:6px 18px; border-radius:100px;
+            margin-bottom:26px;
+            font-family:'JetBrains Mono',monospace;
+        }
+
+        .badge-dot {
+            width:6px; height:6px;
+            background:var(--green-2);
+            border-radius:50%; flex-shrink:0;
+            animation:pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%,100%{opacity:1;transform:scale(1)}
+            50%{opacity:.5;transform:scale(.8)}
+        }
+
+        header h1 {
+            font-family:'Playfair Display',serif;
+            font-size:clamp(2rem,5vw,3.4rem);
+            font-weight:700; line-height:1.1;
+            color:var(--white); margin-bottom:10px;
+        }
+
+        header h1 span { color:var(--gold); font-style:italic; }
+        header h1 strong { color:var(--green-2); font-style:normal; }
+
+        .header-code {
+            font-family:'JetBrains Mono',monospace;
+            font-size:0.72rem; letter-spacing:0.22em;
+            color:var(--gold); text-transform:uppercase;
+            margin-bottom:14px;
+        }
+
+        .header-sub {
+            font-size:0.95rem; color:var(--muted);
+            font-weight:300; max-width:580px;
+            margin:0 auto 32px; line-height:1.65;
+        }
+
+        .header-meta {
+            display:flex; justify-content:center;
+            gap:28px; flex-wrap:wrap; margin-bottom:32px;
+        }
+
+        .meta-pill {
+            display:flex; align-items:center; gap:8px;
+            font-size:0.8rem; color:var(--muted);
+        }
+        .meta-pill .dot {
+            width:5px; height:5px;
+            background:var(--green-2);
+            border-radius:50%; flex-shrink:0;
+        }
+
+        .header-actions {
+            display:flex; justify-content:center;
+            gap:12px; flex-wrap:wrap; margin-bottom:36px;
+        }
+
+        .action-btn {
+            display:inline-flex; align-items:center; gap:8px;
+            text-decoration:none; font-size:0.82rem; font-weight:600;
+            padding:9px 20px; border-radius:10px;
+            transition:all .2s;
+            font-family:'JetBrains Mono',monospace;
+            letter-spacing:0.04em;
+        }
+
+        .action-btn.primary {
+            background:var(--green); color:var(--white);
+            border:1px solid var(--green);
+        }
+        .action-btn.primary:hover { background:var(--green-2); transform:translateY(-1px); }
+
+        .action-btn.secondary {
+            background:transparent; color:var(--gold);
+            border:1px solid var(--gold);
+        }
+        .action-btn.secondary:hover {
+            background:var(--gold-glow); transform:translateY(-1px);
+        }
+
+        /* ── SEARCH ── */
+        .search-wrap { max-width:520px; margin:0 auto; padding:0 20px; }
+        .search-box { position:relative; }
+        .search-box input {
+            width:100%;
+            background:var(--card);
+            border:1px solid var(--border);
+            border-radius:12px;
+            padding:13px 20px 13px 46px;
+            font-family:'Sora',sans-serif;
+            font-size:0.88rem; color:var(--text);
+            outline:none;
+            transition:border-color .2s, box-shadow .2s;
+        }
+        .search-box input:focus {
+            border-color:var(--green);
+            box-shadow:0 0 0 3px var(--green-glow);
+        }
+        .search-box input::placeholder { color:var(--muted); }
+        .search-icon {
+            position:absolute; left:15px; top:50%;
+            transform:translateY(-50%);
+            color:var(--muted); font-size:1rem;
+        }
+
+        /* ── TIPO LEGEND ── */
+        .type-legend {
+            display:flex; justify-content:center;
+            gap:20px; flex-wrap:wrap;
+            margin-top:24px;
+            font-family:'JetBrains Mono',monospace;
+            font-size:0.68rem; letter-spacing:0.08em;
+        }
+        .type-legend span {
+            display:flex; align-items:center; gap:6px;
+            color:var(--muted);
+        }
+        .legend-dot {
+            width:8px; height:8px;
+            border-radius:2px; flex-shrink:0;
+        }
+        .ld-theory { background:var(--green); }
+        .ld-practice { background:var(--gold); }
+        .ld-seminar { background:#7a4a9a; }
+        .ld-download { background:var(--green); opacity:.5; }
+
+        /* ── MAIN ── */
+        main {
+            max-width:1200px; margin:0 auto;
+            padding:56px 24px 80px;
+            position:relative; z-index:1;
+        }
+
+        /* ── SESSION BLOCK (por data) ── */
+        .session-block {
+            margin-bottom:52px;
+            opacity:0; transform:translateY(20px);
+            animation:fadeUp .5s forwards;
+        }
+        .session-block:nth-child(1)  { animation-delay:.04s }
+        .session-block:nth-child(2)  { animation-delay:.10s }
+        .session-block:nth-child(3)  { animation-delay:.16s }
+        .session-block:nth-child(4)  { animation-delay:.22s }
+        .session-block:nth-child(5)  { animation-delay:.28s }
+        .session-block:nth-child(6)  { animation-delay:.34s }
+        .session-block:nth-child(7)  { animation-delay:.40s }
+        .session-block:nth-child(8)  { animation-delay:.46s }
+        .session-block:nth-child(9)  { animation-delay:.52s }
+        .session-block:nth-child(10) { animation-delay:.58s }
+        .session-block:nth-child(11) { animation-delay:.64s }
+
+        @keyframes fadeUp { to{opacity:1;transform:translateY(0)} }
+
+        /* cabeçalho da sessão */
+        .session-header {
+            display:flex; align-items:center; gap:16px;
+            margin-bottom:16px; padding-bottom:14px;
+            border-bottom:1px solid var(--border);
+        }
+
+        .session-date-badge {
+            background:var(--green-glow);
+            border:1px solid var(--green);
+            border-radius:10px;
+            padding:6px 14px;
+            font-family:'JetBrains Mono',monospace;
+            font-size:0.75rem; color:var(--green-2);
+            font-weight:600; letter-spacing:0.06em;
+            flex-shrink:0; white-space:nowrap;
+        }
+
+        .session-title-wrap { flex:1; }
+        .session-title-wrap h2 {
+            font-size:1rem; font-weight:700;
+            color:var(--white); line-height:1.3;
+        }
+        .session-title-wrap p {
+            font-size:0.72rem; color:var(--muted);
+            margin-top:3px; font-family:'JetBrains Mono',monospace;
+            letter-spacing:0.04em;
+        }
+
+        .session-count {
+            margin-left:auto; flex-shrink:0;
+            font-family:'JetBrains Mono',monospace;
+            font-size:0.68rem; color:var(--green-2);
+            background:var(--green-glow);
+            border:1px solid var(--green);
+            border-radius:6px; padding:3px 9px;
+        }
+
+        /* ── CARDS GRID ── */
+        .cards-grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fill, minmax(280px,1fr));
+            gap:12px;
+        }
+
+        /* card base */
+        .card {
+            background:var(--card);
+            border:1px solid var(--border);
+            border-radius:12px; padding:16px;
+            text-decoration:none; color:var(--text);
+            display:flex; align-items:flex-start; gap:13px;
+            transition:border-color .2s, background .2s, transform .2s, box-shadow .2s;
+            position:relative; overflow:hidden;
+            cursor:pointer;
+        }
+
+        .card::before {
+            content:''; position:absolute; inset:0;
+            opacity:0; transition:opacity .3s;
+            pointer-events:none;
+        }
+
+        .card:hover {
+            transform:translateY(-2px);
+            box-shadow:0 6px 24px rgba(0,123,64,.14);
+        }
+
+        /* ── TIPO: TEORIA (verde) ── */
+        .card.theory {
+            border-left:3px solid var(--green);
+        }
+        .card.theory::before {
+            background:linear-gradient(135deg,var(--green-glow),transparent 55%);
+        }
+        .card.theory:hover {
+            border-color:var(--green); background:#0d1e12;
+        }
+        .card.theory:hover::before { opacity:1; }
+        .card.theory .card-badge {
+            color:var(--green-2); background:var(--green-glow);
+            border-color:var(--green);
+        }
+        .card.theory:hover .card-arrow { color:var(--green-2); }
+
+        /* ── TIPO: PRÁTICA (dourado) ── */
+        .card.practice {
+            border-left:3px solid var(--gold);
+        }
+        .card.practice::before {
+            background:linear-gradient(135deg,var(--gold-glow),transparent 55%);
+        }
+        .card.practice:hover {
+            border-color:var(--gold); background:#1a160a;
+        }
+        .card.practice:hover::before { opacity:1; }
+        .card.practice .card-badge {
+            color:var(--gold); background:var(--gold-glow);
+            border-color:var(--gold);
+        }
+        .card.practice:hover .card-arrow { color:var(--gold); }
+
+        /* ── TIPO: SEMINÁRIO (roxo) ── */
+        .card.seminar {
+            border-left:3px solid #7a4a9a;
+        }
+        .card.seminar::before {
+            background:linear-gradient(135deg,rgba(122,74,154,.15),transparent 55%);
+        }
+        .card.seminar:hover {
+            border-color:#9a6aba; background:#120e1a;
+            box-shadow:0 6px 24px rgba(122,74,154,.14);
+        }
+        .card.seminar:hover::before { opacity:1; }
+        .card.seminar .card-badge {
+            color:#b090d0; background:rgba(122,74,154,.15);
+            border-color:#7a4a9a;
+        }
+        .card.seminar:hover .card-arrow { color:#b090d0; }
+
+        /* bloqueado */
+        .card.soon {
+            opacity:.3; pointer-events:none;
+        }
+        .card.soon .card-badge {
+            color:var(--muted); background:transparent;
+            border-color:var(--border);
+        }
+
+        .card-badge {
+            font-family:'JetBrains Mono',monospace;
+            font-size:0.64rem;
+            border:1px solid; border-radius:6px;
+            padding:3px 7px;
+            flex-shrink:0; margin-top:2px;
+            white-space:nowrap; position:relative; z-index:1;
+        }
+
+        .card-body {
+            position:relative; z-index:1;
+            flex:1; min-width:0;
+        }
+
+        .card-title {
+            font-size:0.86rem; font-weight:600;
+            color:var(--white); line-height:1.35; margin-bottom:3px;
+        }
+
+        .card-desc {
+            font-size:0.73rem; color:var(--muted);
+            line-height:1.45; overflow:hidden;
+            display:-webkit-box; -webkit-line-clamp:2;
+            -webkit-box-orient:vertical;
+        }
+
+        .card-meta {
+            font-family:'JetBrains Mono',monospace;
+            font-size:0.62rem; color:rgba(200,169,81,.6);
+            margin-top:5px; letter-spacing:0.04em;
+        }
+
+        .card-arrow {
+            margin-left:auto; color:var(--muted);
+            font-size:1rem;
+            transition:color .2s, transform .2s;
+            position:relative; z-index:1;
+            flex-shrink:0; align-self:center;
+        }
+        .card:hover .card-arrow { transform:translateX(3px); }
+
+        /* ── DOWNLOAD CARD (Word) — variante sem hover destrutivo ── */
+        .card.download .card-meta::before {
+            content:"⬇  ";
+        }
+
+        /* ── EVAL DIVIDER ── */
+        .eval-divider {
+            display:flex; align-items:center;
+            gap:12px; margin:20px 0 10px;
+        }
+        .eval-divider::before, .eval-divider::after {
+            content:''; flex:1; height:1px; background:var(--border);
+        }
+        .eval-label {
+            font-family:'JetBrains Mono',monospace;
+            font-size:0.68rem; letter-spacing:0.12em;
+            text-transform:uppercase; color:var(--gold);
+            white-space:nowrap;
+        }
+
+        /* ── SECTION LABEL (Teórica / Prática) ── */
+        .subsection-label {
+            font-family:'JetBrains Mono',monospace;
+            font-size:0.65rem; letter-spacing:0.14em;
+            text-transform:uppercase; color:var(--muted);
+            margin-bottom:8px; margin-top:16px;
+            display:flex; align-items:center; gap:8px;
+        }
+        .subsection-label::after {
+            content:''; flex:1; height:1px;
+            background:var(--border);
+        }
+        .subsection-label.first { margin-top:0; }
+
+        /* ── HOLIDAY / BREAK ── */
+        .holiday-block {
+            margin-bottom:28px;
+            opacity:0; transform:translateY(14px);
+            animation:fadeUp .5s forwards;
+        }
+        .holiday-bar {
+            border:1px dashed var(--border);
+            border-radius:10px; padding:14px 20px;
+            display:flex; align-items:center; gap:12px;
+            color:var(--muted);
+        }
+        .holiday-bar .hdate {
+            font-family:'JetBrains Mono',monospace;
+            font-size:0.72rem; color:var(--gold);
+            flex-shrink:0;
+        }
+        .holiday-bar .htitle {
+            font-size:0.82rem; font-weight:600;
+        }
+        .holiday-bar .hdesc {
+            font-size:0.72rem; color:var(--muted);
+            margin-left:auto; font-family:'JetBrains Mono',monospace;
+        }
+
+        /* ── EMPTY STATE ── */
+        .empty-state {
+            text-align:center; padding:60px 20px;
+            color:var(--muted); display:none;
+        }
+        .empty-state .icon { font-size:2.5rem; margin-bottom:12px; }
+
+        /* ── STATS BAR ── */
+        .stats-bar {
+            display:flex; gap:24px; flex-wrap:wrap;
+            background:var(--card);
+            border:1px solid var(--border);
+            border-radius:14px; padding:20px 28px;
+            margin-bottom:40px;
+        }
+        .stat-item {
+            display:flex; flex-direction:column; gap:2px;
+        }
+        .stat-val {
+            font-family:'JetBrains Mono',monospace;
+            font-size:1.4rem; font-weight:700;
+            color:var(--green-2); line-height:1;
+        }
+        .stat-val.gold { color:var(--gold); }
+        .stat-lbl {
+            font-size:0.7rem; color:var(--muted);
+            text-transform:uppercase; letter-spacing:0.08em;
+        }
+        .stat-divider {
+            width:1px; background:var(--border);
+            align-self:stretch;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            border-top:1px solid var(--border);
+            padding:36px 24px; text-align:center;
+            position:relative; z-index:1;
+        }
+        footer p { font-size:0.8rem; color:var(--muted); line-height:1.8; }
+        footer .green { color:var(--green-2); font-weight:600; }
+        footer .gold  { color:var(--gold); }
+        .footer-logo {
+            font-family:'JetBrains Mono',monospace;
+            font-size:1.1rem; color:var(--green-2);
+            letter-spacing:0.08em; margin-bottom:8px;
+        }
+
+        /* ── UTILITIES ── */
+        .session-block.hidden { display:none; }
+        .card.hidden { display:none; }
+
+        @media(max-width:640px){
+            header { padding:40px 20px 36px; }
+            header::after { display:none; }
+            .cards-grid { grid-template-columns:1fr; }
+            .session-count { display:none; }
+            .header-actions { flex-direction:column; align-items:center; }
+            .stats-bar { gap:16px; padding:16px 20px; }
+        }
+    </style>
+</head>
+<body>
+<canvas id="starfield"></canvas>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!--  HEADER                                             -->
+<!-- ═══════════════════════════════════════════════════ -->
+<header>
+    <div class="header-badge">
+        <span class="badge-dot"></span>
+        UEL — Universidade Estadual de Londrina
+    </div>
+
+    <div class="header-code">2FIS087 &nbsp;·&nbsp; Abordagem Didática para o Ensino de Astronomia &nbsp;·&nbsp; 2026.1</div>
+
+    <h1>Portal de <span>Aulas e</span><br><strong>Práticas</strong></h1>
+
+    <p class="header-sub">
+        Material didático do Prof. Dr. Tiago Dutra Galvão.<br>
+        Slides teóricos abrem no navegador · Roteiros de prática em Word para download.
+    </p>
+
+    <div class="header-meta">
+        <div class="meta-pill"><span class="dot"></span>Londrina, Paraná</div>
+        <div class="meta-pill"><span class="dot"></span>Depto. de Física · CCE</div>
+        <div class="meta-pill"><span class="dot"></span>Sextas-feiras · 9h10–14h50</div>
+        <div class="meta-pill"><span class="dot"></span>30h Teóricas + 15h Práticas</div>
+        <div class="meta-pill"><span class="dot"></span><span id="total-count">— disponíveis</span></div>
+    </div>
+
+    <div class="header-actions">
+        <a class="action-btn primary" href="slides/aula01_2FIS087.html" target="_blank">
+            🔭 &nbsp;Aula 01 — Apresentação
+        </a>
+        <a class="action-btn secondary" href="#avaliacoes">
+            📋 &nbsp;Avaliações &amp; Seminários
+        </a>
+    </div>
+
+    <div class="search-wrap">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="Buscar aula, prática ou tópico..." autocomplete="off">
+        </div>
+    </div>
+
+    <div class="type-legend">
+        <span><span class="legend-dot ld-theory"></span>Aula Teórica (slides HTML)</span>
+        <span><span class="legend-dot ld-practice"></span>Roteiro de Prática (Word)</span>
+        <span><span class="legend-dot ld-seminar"></span>Seminário / Avaliação</span>
+    </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!--  MAIN                                               -->
+<!-- ═══════════════════════════════════════════════════ -->
+<main>
+
+    <!-- Stats bar -->
+    <div class="stats-bar" id="statsBar">
+        <div class="stat-item">
+            <div class="stat-val" id="stat-theory">4</div>
+            <div class="stat-lbl">Aulas disponíveis</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-val gold" id="stat-practice">6</div>
+            <div class="stat-lbl">Práticas disponíveis</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-val">11</div>
+            <div class="stat-lbl">Aulas totais</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-val">20</div>
+            <div class="stat-lbl">Práticas totais</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-val">45h</div>
+            <div class="stat-lbl">Carga horária</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-val">MF = 0,5·S1 + 0,5·S2</div>
+            <div class="stat-lbl">Fórmula de avaliação</div>
+        </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────── -->
+    <!--  06/03 — Aula 01                             -->
+    <!-- ──────────────────────────────────────────── -->
+    <div class="session-block" data-session="aula01">
+        <div class="session-header">
+            <div class="session-date-badge">06/03/2026</div>
+            <div class="session-title-wrap">
+                <h2>Aula 01 — Apresentação da Disciplina</h2>
+                <p>9h10–11h05 &nbsp;·&nbsp; Teórica &nbsp;·&nbsp; Sem prática nesta sessão</p>
+            </div>
+            <div class="session-count">1 item</div>
+        </div>
+        <div class="subsection-label first">🟢 Aula Teórica</div>
+        <div class="cards-grid">
+            <a class="card theory" href="slides/aula01_2FIS087.html" target="_blank">
+                <span class="card-badge">Aula 01</span>
+                <div class="card-body">
+                    <div class="card-title">Apresentação e Introdução à Astronomia na Ed. Básica</div>
+                    <div class="card-desc">Plano de curso, cronograma, avaliações. Por que ensinar astronomia? BNCC e concepções alternativas.</div>
+                    <div class="card-meta">06/03/2026 · 9h10–11h05 · 2h</div>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────── -->
+    <!--  13/03 — Aula 02 + Práticas 01 e 03          -->
+    <!-- ──────────────────────────────────────────── -->
+    <div class="session-block" data-session="aula02">
+        <div class="session-header">
+            <div class="session-date-badge">13/03/2026</div>
+            <div class="session-title-wrap">
+                <h2>Aula 02 — História da Astronomia Parte I</h2>
+                <p>9h10–11h05 Teórica · 11h05–11h55 Prática 01 · 14h00–14h50 Prática 03</p>
+            </div>
+            <div class="session-count">3 itens</div>
+        </div>
+        <div class="subsection-label first">🟢 Aula Teórica</div>
+        <div class="cards-grid">
+            <a class="card theory" href="slides/aula02_2FIS087.html" target="_blank">
+                <span class="card-badge">Aula 02</span>
+                <div class="card-body">
+                    <div class="card-title">Da Antiguidade aos Primeiros Modelos do Cosmos</div>
+                    <div class="card-desc">Egito, Mesopotâmia, Gregos. Eratóstenes, Hiparco, Ptolomeu. Outras culturas astronômicas.</div>
+                    <div class="card-meta">13/03/2026 · 9h10–11h05</div>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+        </div>
+        <div class="subsection-label">🟡 Roteiros de Prática</div>
+        <div class="cards-grid">
+            <a class="card practice download" href="praticas/pratica01_eratostenes_2FIS087.docx" download>
+                <span class="card-badge">P01 · 11h05</span>
+                <div class="card-body">
+                    <div class="card-title">O Experimento de Eratóstenes</div>
+                    <div class="card-desc">Medindo a circunferência da Terra com gnômons e sombras. Inclui guia de construção do gnômon de PVC.</div>
+                    <div class="card-meta">Roteiro Word · 50 min · Pátio externo</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+            <a class="card practice download" href="praticas/pratica03_concepcoes_2FIS087.docx" download>
+                <span class="card-badge">P03 · 14h00</span>
+                <div class="card-body">
+                    <div class="card-title">Concepções Alternativas em Astronomia</div>
+                    <div class="card-desc">Diagnóstico, catálogo de 15 concepções e propostas de conflito cognitivo. Análise pedagógica.</div>
+                    <div class="card-meta">Roteiro Word · 50 min · Sala de aula</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────── -->
+    <!--  20/03 — Aula 03 + Práticas 02 e 04          -->
+    <!-- ──────────────────────────────────────────── -->
+    <div class="session-block" data-session="aula03">
+        <div class="session-header">
+            <div class="session-date-badge">20/03/2026</div>
+            <div class="session-title-wrap">
+                <h2>Aula 03 — História da Astronomia Parte II</h2>
+                <p>9h10–11h05 Teórica · 11h05–11h55 Prática 02 · 14h00–14h50 Prática 04</p>
+            </div>
+            <div class="session-count">3 itens</div>
+        </div>
+        <div class="subsection-label first">🟢 Aula Teórica</div>
+        <div class="cards-grid">
+            <a class="card theory" href="slides/aula03_2FIS087.html" target="_blank">
+                <span class="card-badge">Aula 03</span>
+                <div class="card-body">
+                    <div class="card-title">A Revolução Científica e o Novo Cosmos</div>
+                    <div class="card-desc">Copérnico, Tycho Brahe, Kepler, Galileu, Newton. As três leis de Kepler. Gravitação universal.</div>
+                    <div class="card-meta">20/03/2026 · 9h10–11h05</div>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+        </div>
+        <div class="subsection-label">🟡 Roteiros de Prática</div>
+        <div class="cards-grid">
+            <a class="card practice download" href="praticas/pratica02_kepler3_2FIS087.docx" download>
+                <span class="card-badge">P02 · 11h05</span>
+                <div class="card-body">
+                    <div class="card-title">A Lei de Kepler III na Prática</div>
+                    <div class="card-desc">Verificação experimental com dados reais dos planetas. Gráfico T² × a³. Luas de Júpiter como bônus.</div>
+                    <div class="card-meta">Roteiro Word · 50 min · Sala de aula</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+            <a class="card practice download" href="praticas/pratica04_caso_historico_2FIS087.docx" download>
+                <span class="card-badge">P04 · 14h00</span>
+                <div class="card-body">
+                    <div class="card-title">Estudo de Caso Histórico</div>
+                    <div class="card-desc">Fontes primárias adaptadas. Debate estruturado: Galileu × Belarmino × Kepler. Aspectos de NdC.</div>
+                    <div class="card-meta">Roteiro Word · 50 min · Sala de aula</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────── -->
+    <!--  27/03 — Aula 04 + Práticas 05 e 06          -->
+    <!-- ──────────────────────────────────────────── -->
+    <div class="session-block" data-session="aula04">
+        <div class="session-header">
+            <div class="session-date-badge">27/03/2026</div>
+            <div class="session-title-wrap">
+                <h2>Aula 04 — Sistema Solar</h2>
+                <p>9h10–11h05 Teórica · 11h05–11h55 Prática 05 · 14h00–14h50 Prática 06</p>
+            </div>
+            <div class="session-count">3 itens</div>
+        </div>
+        <div class="subsection-label first">🟢 Aula Teórica</div>
+        <div class="cards-grid">
+            <a class="card theory" href="slides/aula04_2FIS087.html" target="_blank">
+                <span class="card-badge">Aula 04</span>
+                <div class="card-body">
+                    <div class="card-title">Nosso Lar Cósmico</div>
+                    <div class="card-desc">Formação, planetas rochosos e gigantes, corpos menores, dinâmica (marés, eclipses), missões espaciais.</div>
+                    <div class="card-meta">27/03/2026 · 9h10–11h05</div>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+        </div>
+        <div class="subsection-label">🟡 Roteiros de Prática</div>
+        <div class="cards-grid">
+            <a class="card practice download" href="praticas/pratica05_escala_2FIS087.docx" download>
+                <span class="card-badge">P05 · 11h05</span>
+                <div class="card-body">
+                    <div class="card-title">Sistema Solar em Escala</div>
+                    <div class="card-desc">Modelo de tamanhos (1 cm = 10.000 km) e distâncias com papel higiênico no pátio. Impossibilidade da escala única.</div>
+                    <div class="card-meta">Roteiro Word · 50 min · Sala + Pátio</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+            <a class="card practice download" href="praticas/pratica06_imagens_2FIS087.docx" download>
+                <span class="card-badge">P06 · 14h00</span>
+                <div class="card-body">
+                    <div class="card-title">Análise de Imagens de Missões Espaciais</div>
+                    <div class="card-desc">5 fichas: Cassini, Perseverance, New Horizons, Hubble, JWST. Protocolo OBSERVAR→INTERPRETAR→QUESTIONAR.</div>
+                    <div class="card-meta">Roteiro Word · 50 min · Sala / Lab</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────── -->
+    <!--  03/04 — FERIADO                             -->
+    <!-- ──────────────────────────────────────────── -->
+    <div class="holiday-block">
+        <div class="holiday-bar">
+            <div class="hdate">03/04/2026</div>
+            <div class="htitle">🕊️ &nbsp;Sexta-Feira Santa — Feriado Nacional</div>
+            <div class="hdesc">Sem aula</div>
+        </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────── -->
+    <!--  10/04 — Aula 05 + Práticas 07 e 08          -->
+    <!-- ──────────────────────────────────────────── -->
+    <div class="session-block" data-session="aula05">
+        <div class="session-header">
+            <div class="session-date-badge">10/04/2026</div>
+            <div class="session-title-wrap">
+                <h2>Aula 05 — Evolução Estelar</h2>
+                <p>9h10–11h05 Teórica · 11h05–11h55 Prática 07 · 14h00–14h50 Prática 08</p>
+            </div>
+            <div class="session-count">em breve</div>
+        </div>
+        <div class="subsection-label first">🟢 Aula Teórica</div>
+        <div class="cards-grid">
+            <a class="card theory soon" href="#">
+                <span class="card-badge">Aula 05</span>
+                <div class="card-body">
+                    <div class="card-title">Das Nuvens Moleculares às Estrelas de Nêutrons</div>
+                    <div class="card-desc">Formação estelar, Diagrama HR, sequência principal, gigantes vermelhas, supernovas, buracos negros.</div>
+                    <div class="card-meta">10/04/2026 · Em breve</div>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+        </div>
+        <div class="subsection-label">🟡 Roteiros de Prática</div>
+        <div class="cards-grid">
+            <a class="card practice soon" href="#">
+                <span class="card-badge">P07 · 11h05</span>
+                <div class="card-body">
+                    <div class="card-title">Diagrama HR — Classificação Estelar</div>
+                    <div class="card-desc">Classificar estrelas e traçar o diagrama Hertzsprung-Russell a partir de dados de T e luminosidade.</div>
+                    <div class="card-meta">Em breve</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+            <a class="card practice soon" href="#">
+                <span class="card-badge">P08 · 14h00</span>
+                <div class="card-body">
+                    <div class="card-title">Nucleossíntese com Feijões</div>
+                    <div class="card-desc">Simular fusão nuclear e abundância de elementos com materiais simples. Do Big Bang às estrelas massivas.</div>
+                    <div class="card-meta">Em breve</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────── -->
+    <!--  17/04 — Aula 06 + Práticas 09 e 10          -->
+    <!-- ──────────────────────────────────────────── -->
+    <div class="session-block" data-session="aula06">
+        <div class="session-header">
+            <div class="session-date-badge">17/04/2026</div>
+            <div class="session-title-wrap">
+                <h2>Aula 06 — Galáxias</h2>
+                <p>9h10–11h05 Teórica · 11h05–11h55 Prática 09 · 14h00–14h50 Prática 10</p>
+            </div>
+            <div class="session-count">em breve</div>
+        </div>
+        <div class="subsection-label first">🟢 Aula Teórica</div>
+        <div class="cards-grid">
+            <a class="card theory soon" href="#">
+                <span class="card-badge">Aula 06</span>
+                <div class="card-body">
+                    <div class="card-title">Unidades Astronômicas, Formação e Tipos de Galáxias</div>
+                    <div class="card-desc">Via Láctea, sequência de Hubble, grupos e aglomerados, colisões galácticas, matéria escura.</div>
+                    <div class="card-meta">17/04/2026 · Em breve</div>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+        </div>
+        <div class="subsection-label">🟡 Roteiros de Prática</div>
+        <div class="cards-grid">
+            <a class="card practice soon" href="#">
+                <span class="card-badge">P09 · 11h05</span>
+                <div class="card-body">
+                    <div class="card-title">Classificação Morfológica de Galáxias</div>
+                    <div class="card-desc">Catálogo visual com imagens do Hubble e JWST. Sequência de Hubble. Galaxy Zoo como recurso didático.</div>
+                    <div class="card-meta">Em breve</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+            <a class="card practice soon" href="#">
+                <span class="card-badge">P10 · 14h00</span>
+                <div class="card-body">
+                    <div class="card-title">Lei de Hubble e Expansão do Universo</div>
+                    <div class="card-desc">Dados de velocidade/distância de galáxias, construção do gráfico, estimativa de H₀ e da idade do universo.</div>
+                    <div class="card-meta">Em breve</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────── -->
+    <!--  24/04 — Aula 07 + Práticas 11 e 12          -->
+    <!-- ──────────────────────────────────────────── -->
+    <div class="session-block" data-session="aula07">
+        <div class="session-header">
+            <div class="session-date-badge">24/04/2026</div>
+            <div class="session-title-wrap">
+                <h2>Aula 07 — Astronomia de Posição</h2>
+                <p>9h10–11h05 Teórica · 11h05–11h55 Prática 11 · 14h00–14h50 Prática 12</p>
+            </div>
+            <div class="session-count">em breve</div>
+        </div>
+        <div class="subsection-label first">🟢 Aula Teórica</div>
+        <div class="cards-grid">
+            <a class="card theory soon" href="#">
+                <span class="card-badge">Aula 07</span>
+                <div class="card-body">
+                    <div class="card-title">Orientação pelo Sol, Estrelas e Coordenadas Celestes</div>
+                    <div class="card-desc">Coordenadas azimutais e equatoriais. Meridiano, zênite, pólo celeste. Orientação pelo Sol e pela Cruz do Sul.</div>
+                    <div class="card-meta">24/04/2026 · Em breve</div>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+        </div>
+        <div class="subsection-label">🟡 Roteiros de Prática</div>
+        <div class="cards-grid">
+            <a class="card practice soon" href="#">
+                <span class="card-badge">P11 · 11h05</span>
+                <div class="card-body">
+                    <div class="card-title">Stellarium — Coordenadas e Navegação Celeste</div>
+                    <div class="card-desc">Localizar objetos, usar coordenadas azimutais e equatoriais em tempo real. Rotação diurna simulada.</div>
+                    <div class="card-meta">Em breve</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+            <a class="card practice soon" href="#">
+                <span class="card-badge">P12 · 14h00</span>
+                <div class="card-body">
+                    <div class="card-title">Gnômon e Orientação Solar</div>
+                    <div class="card-desc">Determinar Norte verdadeiro, horário solar e declinação com o gnômon construído na Prática 01.</div>
+                    <div class="card-meta">Em breve</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────── -->
+    <!--  01/05 — FERIADO                             -->
+    <!-- ──────────────────────────────────────────── -->
+    <div class="holiday-block">
+        <div class="holiday-bar">
+            <div class="hdate">01/05/2026</div>
+            <div class="htitle">🌹 &nbsp;Dia do Trabalho — Feriado Nacional</div>
+            <div class="hdesc">Sem aula</div>
+        </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────── -->
+    <!--  08/05 — Aula 08 + Práticas 13 e 14          -->
+    <!-- ──────────────────────────────────────────── -->
+    <div class="session-block" data-session="aula08">
+        <div class="session-header">
+            <div class="session-date-badge">08/05/2026</div>
+            <div class="session-title-wrap">
+                <h2>Aula 08 — Telescópios e Observação Celeste</h2>
+                <p>9h10–11h05 Teórica · 11h05–11h55 Prática 13 · 14h00–14h50 Prática 14</p>
+            </div>
+            <div class="session-count">em breve</div>
+        </div>
+        <div class="subsection-label first">🟢 Aula Teórica</div>
+        <div class="cards-grid">
+            <a class="card theory soon" href="#">
+                <span class="card-badge">Aula 08</span>
+                <div class="card-body">
+                    <div class="card-title">Propriedades Ópticas de Telescópios Refletores e Refratores</div>
+                    <div class="card-desc">Lentes vs espelhos, comprimento focal, ampliação, campo visual, aberrações ópticas. Histórico dos telescópios.</div>
+                    <div class="card-meta">08/05/2026 · Em breve</div>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+        </div>
+        <div class="subsection-label">🟡 Roteiros de Prática</div>
+        <div class="cards-grid">
+            <a class="card practice soon" href="#">
+                <span class="card-badge">P13 · 11h05</span>
+                <div class="card-body">
+                    <div class="card-title">Prática com Telescópio</div>
+                    <div class="card-desc">Montar, alinhar e focar em alvos terrestres e celestes. Medir campo visual e ampliação experimentalmente.</div>
+                    <div class="card-meta">Em breve</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+            <a class="card practice soon" href="#">
+                <span class="card-badge">P14 · 14h00</span>
+                <div class="card-body">
+                    <div class="card-title">Óptica Geométrica dos Telescópios</div>
+                    <div class="card-desc">Calcular ampliação, campo visual e comprimento focal com lentes. Construir um telescópio refrator simples.</div>
+                    <div class="card-meta">Em breve</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────── -->
+    <!--  15/05 — Aula 09 + Práticas 15 e 16          -->
+    <!-- ──────────────────────────────────────────── -->
+    <div class="session-block" data-session="aula09">
+        <div class="session-header">
+            <div class="session-date-badge">15/05/2026</div>
+            <div class="session-title-wrap">
+                <h2>Aula 09 — Exoplanetas e Cosmologia</h2>
+                <p>9h10–11h05 Teórica · 11h05–11h55 Prática 15 · 14h00–14h50 Prática 16</p>
+            </div>
+            <div class="session-count">em breve</div>
+        </div>
+        <div class="subsection-label first">🟢 Aula Teórica</div>
+        <div class="cards-grid">
+            <a class="card theory soon" href="#">
+                <span class="card-badge">Aula 09</span>
+                <div class="card-body">
+                    <div class="card-title">Descoberta de Exoplanetas e Evolução do Universo</div>
+                    <div class="card-desc">Métodos de detecção (trânsito, velocidade radial). Big Bang, CMB, expansão acelerada, energia escura.</div>
+                    <div class="card-meta">15/05/2026 · Em breve</div>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+        </div>
+        <div class="subsection-label">🟡 Roteiros de Prática</div>
+        <div class="cards-grid">
+            <a class="card practice soon" href="#">
+                <span class="card-badge">P15 · 11h05</span>
+                <div class="card-body">
+                    <div class="card-title">Método de Trânsito Simulado</div>
+                    <div class="card-desc">Detectar "planeta" com curva de luz usando LEDs e sensor. Estimar tamanho relativo a partir do dip de brilho.</div>
+                    <div class="card-meta">Em breve</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+            <a class="card practice soon" href="#">
+                <span class="card-badge">P16 · 14h00</span>
+                <div class="card-body">
+                    <div class="card-title">Fundo Cósmico de Micro-ondas</div>
+                    <div class="card-desc">Análise de dados do Planck. Interpretar flutuações de temperatura. O que o CMB revela sobre o universo primordial.</div>
+                    <div class="card-meta">Em breve</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────── -->
+    <!--  SEMINÁRIOS S1 — 22/05 e 29/05               -->
+    <!-- ──────────────────────────────────────────── -->
+    <div class="eval-divider" id="avaliacoes">
+        <span class="eval-label">📋 Seminários S1 — 22/05 e 29/05/2026 · Peso 50% da MF</span>
+    </div>
+
+    <div class="session-block" data-session="seminarios-s1">
+        <div class="session-header">
+            <div class="session-date-badge">22–29/05</div>
+            <div class="session-title-wrap">
+                <h2>Seminários S1 — Simulação de Aula na Educação Básica</h2>
+                <p>Apresentações agendadas em comum acordo · Tempo definido pelo nº de grupos</p>
+            </div>
+            <div class="session-count">avaliação</div>
+        </div>
+        <div class="cards-grid">
+            <div class="card seminar">
+                <span class="card-badge">S1</span>
+                <div class="card-body">
+                    <div class="card-title">Seminário 1 — Simulação de Aula</div>
+                    <div class="card-desc">Cada grupo apresenta uma sequência didática simulando uma aula sobre tópico de astronomia na Educação Básica. Avaliação por critérios definidos em aula.</div>
+                    <div class="card-meta">22/05 e 29/05/2026 · Peso: S1 × 0,5 na MF</div>
+                </div>
+                <span class="card-arrow">★</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────── -->
+    <!--  05/06 — Aula 10 + Práticas 17 e 18          -->
+    <!-- ──────────────────────────────────────────── -->
+    <div class="session-block" data-session="aula10">
+        <div class="session-header">
+            <div class="session-date-badge">05/06/2026</div>
+            <div class="session-title-wrap">
+                <h2>Aula 10 — Exploração Espacial e Astrobiologia</h2>
+                <p>9h10–11h05 Teórica · 11h05–11h55 Prática 17 · 14h00–14h50 Prática 18</p>
+            </div>
+            <div class="session-count">em breve</div>
+        </div>
+        <div class="subsection-label first">🟢 Aula Teórica</div>
+        <div class="cards-grid">
+            <a class="card theory soon" href="#">
+                <span class="card-badge">Aula 10</span>
+                <div class="card-body">
+                    <div class="card-title">Missões Espaciais, Bioindicadores e Busca por Vida</div>
+                    <div class="card-desc">Histórico das missões. Zona habitável. Bioindicadores atmosféricos. SETI. Astrobiologia na Ed. Básica.</div>
+                    <div class="card-meta">05/06/2026 · Em breve</div>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+        </div>
+        <div class="subsection-label">🟡 Roteiros de Prática</div>
+        <div class="cards-grid">
+            <a class="card practice soon" href="#">
+                <span class="card-badge">P17 · 11h05</span>
+                <div class="card-body">
+                    <div class="card-title">Zona Habitável Estelar</div>
+                    <div class="card-desc">Calcular e comparar a zona habitável de estrelas de diferentes tipos espectrais (G, K, M, F). Exoplanetas habitáveis.</div>
+                    <div class="card-meta">Em breve</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+            <a class="card practice soon" href="#">
+                <span class="card-badge">P18 · 14h00</span>
+                <div class="card-body">
+                    <div class="card-title">Bioindicadores e Espectros Atmosféricos</div>
+                    <div class="card-desc">Quais moléculas buscar? Análise de espectros atmosféricos. O que a biosfera terrestre "parece" de longe.</div>
+                    <div class="card-meta">Em breve</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────── -->
+    <!--  12/06 — Aula 11 + Práticas 19 e 20          -->
+    <!-- ──────────────────────────────────────────── -->
+    <div class="session-block" data-session="aula11">
+        <div class="session-header">
+            <div class="session-date-badge">12/06/2026</div>
+            <div class="session-title-wrap">
+                <h2>Aula 11 — Sequências Didáticas para o Ensino de Astronomia</h2>
+                <p>9h10–11h05 Teórica · 11h05–11h55 Prática 19 · 14h00–14h50 Prática 20</p>
+            </div>
+            <div class="session-count">em breve</div>
+        </div>
+        <div class="subsection-label first">🟢 Aula Teórica</div>
+        <div class="cards-grid">
+            <a class="card theory soon" href="#">
+                <span class="card-badge">Aula 11</span>
+                <div class="card-body">
+                    <div class="card-title">Elaborando Sequências Didáticas com Fundamento Teórico</div>
+                    <div class="card-desc">Teoria da Aprendizagem Significativa. Modelos de SD. Articulação BNCC–conteúdo–metodologia–avaliação.</div>
+                    <div class="card-meta">12/06/2026 · Em breve</div>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+        </div>
+        <div class="subsection-label">🟡 Roteiros de Prática</div>
+        <div class="cards-grid">
+            <a class="card practice soon" href="#">
+                <span class="card-badge">P19 · 11h05</span>
+                <div class="card-body">
+                    <div class="card-title">Elaboração de Sequência Didática — Parte I</div>
+                    <div class="card-desc">Estrutura, objetivos de aprendizagem, seleção de conteúdo, articulação com a BNCC. Trabalho em grupo.</div>
+                    <div class="card-meta">Em breve</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+            <a class="card practice soon" href="#">
+                <span class="card-badge">P20 · 14h00</span>
+                <div class="card-body">
+                    <div class="card-title">Elaboração de Sequência Didática — Parte II</div>
+                    <div class="card-desc">Recursos, avaliação e apresentação rápida (pitch). Preparação para o Seminário S2.</div>
+                    <div class="card-meta">Em breve</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────── -->
+    <!--  SEMINÁRIOS S2 — 19/06 e 26/06               -->
+    <!-- ──────────────────────────────────────────── -->
+    <div class="eval-divider">
+        <span class="eval-label">📋 Seminários S2 — 19/06 e 26/06/2026 · Peso 50% da MF · Encerramento</span>
+    </div>
+
+    <div class="session-block" data-session="seminarios-s2">
+        <div class="session-header">
+            <div class="session-date-badge">19–26/06</div>
+            <div class="session-title-wrap">
+                <h2>Seminários S2 — Apresentação Final + Encerramento</h2>
+                <p>Apresentações agendadas em comum acordo · Encerramento do semestre</p>
+            </div>
+            <div class="session-count">avaliação final</div>
+        </div>
+        <div class="cards-grid">
+            <div class="card seminar">
+                <span class="card-badge">S2</span>
+                <div class="card-body">
+                    <div class="card-title">Seminário 2 — Simulação de Aula Final</div>
+                    <div class="card-desc">Segunda apresentação, com tópico diferente do S1. Encerramento da disciplina e entrega dos gnômons para escolas parceiras.</div>
+                    <div class="card-meta">19/06 e 26/06/2026 · Peso: S2 × 0,5 na MF</div>
+                </div>
+                <span class="card-arrow">★</span>
+            </div>
+            <div class="card seminar" style="opacity:.5;pointer-events:none;">
+                <span class="card-badge">MF</span>
+                <div class="card-body">
+                    <div class="card-title">Média Final</div>
+                    <div class="card-desc">MF = 0,5 × S1 + 0,5 × S2. Aprovação: MF ≥ 6,0 e frequência ≥ 75%. Exame final: MF ≥ 3,0 e MF &lt; 6,0.</div>
+                    <div class="card-meta">Aprovação mínima: 6,0</div>
+                </div>
+                <span class="card-arrow">★</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Material de Apoio -->
+    <div class="session-block" data-session="apoio">
+        <div class="session-header">
+            <div class="session-date-badge">Material</div>
+            <div class="session-title-wrap">
+                <h2>Material de Apoio — Guias e Complementos</h2>
+                <p>Documentos complementares às práticas</p>
+            </div>
+            <div class="session-count">1 item</div>
+        </div>
+        <div class="cards-grid">
+            <a class="card practice download" href="praticas/gnomon_pvc_guia_2FIS087.docx" download>
+                <span class="card-badge">Guia</span>
+                <div class="card-body">
+                    <div class="card-title">Construção do Gnômon de PVC — Guia Completo</div>
+                    <div class="card-desc">Materiais, passo a passo, calibração de verticalidade, erros comuns e variações didáticas para a Ed. Básica.</div>
+                    <div class="card-meta">Complemento à Prática 01 · R$ 12–18 por unidade</div>
+                </div>
+                <span class="card-arrow">↓</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="empty-state" id="emptyState">
+        <div class="icon">🔭</div>
+        <p>Nenhum item encontrado para "<strong id="searchTerm"></strong>"</p>
+    </div>
+
+</main>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!--  FOOTER                                             -->
+<!-- ═══════════════════════════════════════════════════ -->
+<footer>
+    <div class="footer-logo">2FIS087</div>
+    <p>
+        <span class="green">Prof. Dr. Tiago Dutra Galvão</span><br>
+        Departamento de Física &nbsp;·&nbsp; Centro de Ciências Exatas<br>
+        <span class="gold">Universidade Estadual de Londrina (UEL)</span> &nbsp;·&nbsp; Londrina, Paraná &nbsp;·&nbsp; 2026
+    </p>
+</footer>
+
+<script>
+// ── Starfield ────────────────────────────────────────────
+(function(){
+    const c = document.getElementById('starfield');
+    const ctx = c.getContext('2d');
+    let W, H, stars = [];
+    function resize(){ W=c.width=window.innerWidth; H=c.height=window.innerHeight; }
+    function init(){
+        stars=[];
+        for(let i=0;i<280;i++) stars.push({
+            x:Math.random()*W, y:Math.random()*H,
+            r:Math.random()*1.3+.15,
+            a:Math.random()*.65+.05,
+            s:Math.random()*.003+.001
+        });
+    }
+    function draw(){
+        ctx.clearRect(0,0,W,H);
+        const t=Date.now()*.001;
+        stars.forEach(s=>{
+            const a=s.a*(.5+.5*Math.sin(t*s.s*60+s.x));
+            ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+            ctx.fillStyle=`rgba(160,230,180,${a})`; ctx.fill();
+        });
+        requestAnimationFrame(draw);
+    }
+    resize(); init(); draw();
+    window.addEventListener('resize',()=>{ resize(); init(); });
+})();
+
+// ── Contagem disponíveis ─────────────────────────────────
+const totalCards    = document.querySelectorAll('.card').length;
+const availTheory   = document.querySelectorAll('.card.theory:not(.soon)').length;
+const availPractice = document.querySelectorAll('.card.practice:not(.soon)').length;
+const availTotal    = availTheory + availPractice;
+document.getElementById('total-count').textContent = `${availTotal} itens disponíveis`;
+document.getElementById('stat-theory').textContent   = availTheory;
+document.getElementById('stat-practice').textContent = availPractice;
+
+// ── Busca em tempo real ──────────────────────────────────
+const searchInput = document.getElementById('searchInput');
+const emptyState  = document.getElementById('emptyState');
+const searchTerm  = document.getElementById('searchTerm');
+
+searchInput.addEventListener('input', () => {
+    const q = searchInput.value.toLowerCase().trim();
+    let anyVisible = false;
+
+    document.querySelectorAll('.session-block').forEach(sec => {
+        const header = sec.querySelector('.session-title-wrap')?.textContent.toLowerCase() || '';
+        let visible = false;
+        sec.querySelectorAll('.card').forEach(card => {
+            const match = !q || card.textContent.toLowerCase().includes(q) || header.includes(q);
+            card.classList.toggle('hidden', !match);
+            if(match){ visible=true; anyVisible=true; }
+        });
+        sec.classList.toggle('hidden', !visible);
+    });
+
+    document.querySelectorAll('.holiday-block').forEach(hb => {
+        const match = !q || hb.textContent.toLowerCase().includes(q);
+        hb.style.display = match ? '' : 'none';
+    });
+
+    emptyState.style.display = (!anyVisible && q) ? 'block' : 'none';
+    if(!anyVisible && q) searchTerm.textContent = searchInput.value;
+});
+</script>
+</body>
+</html>
